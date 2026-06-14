@@ -1,0 +1,19 @@
+{
+  "name": "operation-auto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "运维自动化 monorepo 工程",
+  "scripts": {
+    "build": "pnpm -r build",
+    "docker:build:api": "docker build -t operation-auto-api-server:latest .",
+    "docker:build:web": "docker build -t operation-auto-web-dashboard:latest packages/web-dashboard",
+    "dev": "pnpm -r build && pnpm -r --parallel dev",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "clean": "pnpm -r clean"
+  },
+  "engines": {
+    "node": ">=18",
+    "pnpm": ">=9"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@operation-auto/api-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HTTP API 层 —— 采用 Controller → Service → Repository 三层架构提供工作流管理端点",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc && node dist/index.js",
+    "start": "node dist/index.js",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@operation-auto/core-engine": "workspace:*",
+    "@operation-auto/docker-plugin": "workspace:*",
+    "@operation-auto/git-plugin": "workspace:*",
+    "@operation-auto/plugin-sdk": "workspace:*",
+    "express": "^4.21.0",
+    "pg": "^8.21.0",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.0.0",
+    "@types/pg": "^8.20.0",
+    "typescript": "^5.5.0"
+  }
+}

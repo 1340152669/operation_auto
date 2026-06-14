@@ -1,0 +1,145 @@
+/**
+ * 全局样式 —— Tailwind 入口 + shadcn-ui 主题变量
+ *
+ * 设计原理：
+ * - 通过 HSL 变量与 Tailwind 配置呼应，便于后续主题切换
+ * - 颜色与圆角变量遵循 shadcn-ui 默认约定，方便后续直接复制官方组件
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+    --radius: 0.5rem;
+
+    /* 图表色：shadcn chart 组件依赖的 5 色变量 */
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+
+    /* 弹层色：popover/dropdown/menu 等浮层组件统一变量 */
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+
+    /* 侧边栏单独色板：略深的中性灰，区分主内容区
+     * 设计：accent 用于 hover/active 背景；选中态需明显区分于 hover，
+     *      因此 accent 选用比 sidebar 底色更深一档的蓝灰，并由 SidebarMenuButton 的 active 态附加左侧主色条 */
+    --sidebar: 240 5% 96%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 89%;
+    --sidebar-accent-foreground: 240 10% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217 91% 60%;
+    --sidebar-background: 0 0% 98%;
+  }
+
+  /* 暗色主题：通过给根元素加 .dark 切换；变量值与官方 zinc 主题对齐 */
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84% 65%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --sidebar: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 240 5.9% 10%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+}
+
+/**
+ * 主题色切换 —— 水波纹（View Transitions API）
+ *
+ * 设计原理：
+ * - 旧帧（::view-transition-old）保持静止，由新帧（::view-transition-new）以 clip-path
+ *   圆形从点击坐标扩散覆盖，肉眼呈现「水波推开」的过渡感
+ * - 圆形终点半径取屏幕对角线，确保任何坐标点击都能完整覆盖视口
+ * - 仅在 .theme-ripple-active 标记下生效，避免影响后续可能加入的路由切换动画
+ * - 动画时长稍长以呈现舒缓推动感；不支持 view-transition 的浏览器走 hook 内 fallback
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-ripple-active::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+
+html.theme-ripple-active::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-ripple-expand 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes theme-ripple-expand {
+  from {
+    clip-path: circle(0 at var(--theme-ripple-x, 50%) var(--theme-ripple-y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--theme-ripple-x, 50%) var(--theme-ripple-y, 50%));
+  }
+}
+
+/* 用户偏好减弱动效时关闭水波，仅做色彩瞬切，遵循无障碍最佳实践 */
+@media (prefers-reduced-motion: reduce) {
+  html.theme-ripple-active::view-transition-new(root) {
+    animation: none;
+  }
+}

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+.next/
+*.tsbuildinfo
+.env
+.env.local
+.DS_Store
+*.log
+coverage/
+deployments/
+.github
+.claude/
+.codex/
+
+
+docs/

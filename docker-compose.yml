@@ -1,0 +1,33 @@
+services:
+  # api-server 独立镜像：负责 HTTP API、数据库访问与部署编排
+  api-server:
+    image: operation-auto-api-server:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: operation-auto-api-server
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.docker
+    volumes:
+      - ./www-data:/www
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  # web-dashboard 独立镜像：由 nginx 托管静态资源，并将 /api 反代到 api-server
+  web-dashboard:
+    image: operation-auto-web-dashboard:latest
+    build:
+      context: ./packages/web-dashboard
+      dockerfile: Dockerfile
+      target: runner
+    container_name: operation-auto-web-dashboard
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      API_BACKEND_URL: http://api-server:3000
+    depends_on:
+      - api-server

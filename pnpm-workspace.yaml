@@ -1,0 +1,7 @@
+packages:
+  - "packages/*"
+  - "plugins/*"
+
+# 允许 pnpm 11+ 执行这些依赖的 postinstall 构建脚本（默认会被拦截）
+onlyBuiltDependencies:
+  - esbuild
