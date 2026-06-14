@@ -94,7 +94,9 @@ API 默认监听 `http://localhost:3000`，健康检查：`GET /api/health`。
 | `pnpm test` | 递归执行测试 |
 | `pnpm clean` | 清理构建产物 |
 | `pnpm docker:build:api` | 构建 api-server 镜像 |
+| `pnpm docker:build:api:amd64` | 构建 api-server 的 linux/amd64 镜像 |
 | `pnpm docker:build:web` | 构建 web-dashboard 镜像 |
+| `pnpm docker:build:web:amd64` | 构建 web-dashboard 的 linux/amd64 镜像 |
 
 ## 打包构建
 
@@ -134,6 +136,10 @@ docker build -t operation-auto-web-dashboard:latest packages/web-dashboard
 # 或使用 npm script
 pnpm docker:build:api
 pnpm docker:build:web
+
+# 单独构建 linux/amd64 镜像
+pnpm docker:build:api:amd64
+pnpm docker:build:web:amd64
 ```
 
 #### 2. 使用 docker-compose 一键启动（推荐）
@@ -186,7 +192,28 @@ docker run -d \
 > PostgreSQL 连接 5 个变量必须显式注入；不传时容器内会回退到 `localhost:5432/postgres/postgres/operation_auto`，在容器网络下通常无法连通。
 > Linux 宿主通过 `--add-host=host.docker.internal:host-gateway` 让容器访问宿主上的 PostgreSQL；如数据库部署在独立网络中，将 `DB_HOST` 改为可达地址或服务名。
 
-#### 4. 运行管理
+#### 4. 仅启动 web-dashboard（命令行注入环境变量）
+
+`web-dashboard` 镜像基于 `nginx:alpine`，启动时通过 `envsubst` 渲染 nginx 模板，把 `/api/*` 反代到 `API_BACKEND_URL`。镜像本身**无需挂载卷、无需数据库**，仅需指定后端地址即可：
+
+```bash
+docker run -d \
+  --name operation-auto-web-dashboard \
+  --restart unless-stopped \
+  -p 8080:80 \
+  -e API_BACKEND_URL=http://host.docker.internal:3000 \
+  --add-host=host.docker.internal:host-gateway \
+  operation-auto-web-dashboard:latest
+```
+
+- 访问入口：`http://localhost:8080`
+- 与 api-server 同在一个 Docker 网络（如 docker-compose 默认网络）时，`API_BACKEND_URL` 写服务名即可，例如 `http://api-server:3000`
+- 跨主机部署时把 `API_BACKEND_URL` 替换为后端可达地址（推荐通过前置网关同源转发）
+- 修改 `API_BACKEND_URL` 后只需重启容器即可生效，无需重建镜像
+
+> 浏览器始终通过 `/api` 同源访问，`API_BACKEND_URL` 仅在容器内被 nginx 使用，**不要暴露给前端构建产物**。
+
+#### 5. 运行管理
 
 ```bash
 # 查看日志
@@ -206,7 +233,7 @@ docker compose restart
 docker compose down
 ```
 
-#### 5. 挂载与环境变量说明
+#### 6. 挂载与环境变量说明
 
 | 项 | 用途 |
 |------|------|
@@ -220,11 +247,11 @@ docker compose down
 | `DEPLOY_BASE_DIR` | 容器内部署根目录（默认 `/www`） |
 | `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | PostgreSQL 连接信息（**必须通过 `-e` 或 `.env.docker` 注入**） |
 
-#### 6. 新增 / 调整子包后
+#### 7. 新增 / 调整子包后
 
 修改 `packages/*` 或 `plugins/*` 的结构时，必须**同步更新** `Dockerfile` 中的 `COPY <pkg>/package.json` 列表，否则 `deps` 阶段会缺包。
 
-#### 7. 升级与重启
+#### 8. 升级与重启
 
 ```bash
 git pull

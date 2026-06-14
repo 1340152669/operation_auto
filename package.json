@@ -6,7 +6,9 @@
   "scripts": {
     "build": "pnpm -r build",
     "docker:build:api": "docker build -t operation-auto-api-server:latest .",
+    "docker:build:api:amd64": "docker build --platform linux/amd64 -t operation-auto-api-server:amd64 .",
     "docker:build:web": "docker build -t operation-auto-web-dashboard:latest packages/web-dashboard",
+    "docker:build:web:amd64": "docker build --platform linux/amd64 -t operation-auto-web-dashboard:amd64 packages/web-dashboard",
     "dev": "pnpm -r build && pnpm -r --parallel dev",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
